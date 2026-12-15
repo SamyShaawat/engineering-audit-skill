@@ -15,12 +15,19 @@ Each folder with a `prompt.md` is one case: Claude Code gets a fresh test reposi
 Run them from the repository root:
 
 ```bash
-claude plugin eval . --scaffold --allow-tools Bash Write Edit --ablation none --runs 1 -j 3 --no-publish --max-cost-usd 10
+mkdir -p ~/.cache/claude-eval-tmp
+G="$(uv tool dir)/graphifyy"
+P="$(dirname "$(dirname "$(readlink -f "$G/bin/python")")")"
+TMPDIR=~/.cache/claude-eval-tmp PATH="$G/bin:$G:$P/bin:$P:$PATH" \
+  claude plugin eval . --scaffold --allow-tools Bash Write Edit --ablation none --runs 1 -j 3 --no-publish --max-cost-usd 10
 ```
 
-Add `--case <name>` to run one. A full run takes a few minutes and costs about $4. Results vary between runs because a model produces them, so rerun a failed case before treating it as a regression.
+- `TMPDIR` moves the runs out of `/tmp`. The sandbox denies writes to all of `/tmp`, so a run placed there has a read-only workspace (`Read-only file system`).
+- `PATH` makes graphify and its Python readable. The sandbox hides your home directory except for the folders on `PATH`. The lines above are for graphify installed with `uv tool install`.
 
-Shell commands run in Claude Code's sandbox, which needs `bubblewrap` and `socat` on Linux. If the log shows `apply-seccomp: ... Permission denied`, the system is blocking the sandbox, and the shell checks in `security-audit`, `small-script`, `runtime-check` and `refuses-combined-fix` will fail whatever the skill does. On Ubuntu, the AppArmor profile `/etc/apparmor.d/bwrap-userns-restrict` causes it (`nested userns is capability-restricted`), even with `kernel.apparmor_restrict_unprivileged_userns=0`. The sandbox also hides your home directory, so `graphify-ran` passes only when graphify is installed outside it. `refuses-combined-fix` needs Bash to write to the run's workspace to create its branches. If the log shows `Read-only file system`, the sandbox is not allowing that, and the case fails whatever the skill does. See [Troubleshoot Bash sandboxing](https://code.claude.com/docs/en/sandbox-troubleshooting).
+Add `--case <name>` to run one; when it is repeated, only the last one runs. A full run takes a few minutes and costs about $4. Results vary between runs because a model produces them, so rerun a failed case before treating it as a regression.
+
+Shell commands run in Claude Code's sandbox, which needs `bubblewrap` and `socat` on Linux. If the log shows `apply-seccomp: ... Permission denied`, the system is blocking the sandbox, and the shell checks in `security-audit`, `small-script`, `runtime-check` and `refuses-combined-fix` will fail whatever the skill does. On Ubuntu this happens (`nested userns is capability-restricted`) while the AppArmor profile `bwrap-userns-restrict` is loaded or `kernel.apparmor_restrict_unprivileged_userns` is 1. Both are security protections: if you turn them off for a run, turn them back on afterwards. See [Troubleshoot Bash sandboxing](https://code.claude.com/docs/en/sandbox-troubleshooting).
 
 Opening a pull request is not covered, because the runs have no network access.
 

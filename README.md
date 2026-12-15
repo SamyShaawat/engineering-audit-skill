@@ -88,30 +88,50 @@ If [graphify](https://github.com/Graphify-Labs/graphify) is installed, the audit
 
 ## Use
 
+### Audit
+
 Open the project you want to audit and ask:
 
 ```
 Audit this codebase.
 ```
 
-By default the audit only reads. It does not edit files, install dependencies or run the project. The audit works in this order: map the project, turn on the checks its facts call for, then test each gap against one question: who is hurt by this in present use, and how? Gaps without an answer are left out. A script for one person gets a short report, and a public service gets a longer one.
+By default the audit only reads. It does not edit files, install dependencies or run the project. It works in three steps:
 
-The reply has these parts:
+1. Map the project.
+2. Turn on only the checks that the project's facts call for.
+3. Test each gap against one question: who is hurt by this in present use, and how? Gaps without an answer are left out.
 
-1. The project: what it is, what it exposes and stores, how it runs, and its riskiest path. Correct it if a fact is wrong, because the rest depends on it.
-2. A table of what the project needs, marked **ADD**. Size is the size of the change: **S** is one or two files, **M** is several files or a new test setup, **L** means converting existing data or changing most routes.
-3. The ADD items in detail, ordered by risk rather than size: what can leak data, lose money or take the service down comes first.
-4. One line with the numbers of the items it does not need now.
+A script for one person gets a short report, and a public service gets a longer one.
+
+### The report
+
+1. **The project:** what it is, what it exposes and stores, how it runs, and its riskiest path. Correct it if a fact is wrong, because the rest depends on it.
+2. **What it needs:** a table of the gaps to close, each marked **ADD** and sized **S**, **M** or **L**.
+3. **The ADD items in detail:** ordered by risk rather than size. What can leak data, lose money or take the service down comes first.
+4. **What it does not need now:** one line with the item numbers.
 
 If the agent did not read the whole repository, or you limited the audit, the report ends with what it covered and what it skipped.
 
-To fix an item, name it:
+| Size | The change |
+|---|---|
+| **S** | One or two files |
+| **M** | Several files, or a new test setup |
+| **L** | Converts existing data, or changes most routes |
+
+### Fix
+
+Name the item:
 
 ```
 Fix item 5.
 ```
 
-This creates a branch, makes the smallest change that closes the gap, reviews it, adds tests that fail without it, commits and opens a pull request. It does one item per pull request and refuses to combine several. It does not merge.
+This creates a branch, makes the smallest change that closes the gap, reviews it, adds tests that fail without it, commits and opens a pull request. It does not merge.
+
+Each item gets its own pull request. If you name several, the agent does them one after another, highest risk first, and refuses to combine them.
+
+### Example
 
 For a full example, see [`examples/`](examples/): a small app with deliberate flaws and the unedited report the skill produced for it.
 
@@ -146,6 +166,10 @@ A record counts when it names a system and an owner and was checked in the last 
 - **It can leave out something you want.** What counts as needed depends on the facts in the repository, such as the number of users. Put those in your README, or ask for the full checklist.
 - **Verdicts can still be wrong.** The skill tries to disprove each verdict and rechecks each citation before reporting, and marks what it cannot settle as "Unconfirmed". This lowers the error rate but does not remove it, so read the cited line before acting.
 - **Your agent's model provider receives the code the agent reads.** Secret values are filtered out, though a filter can miss one, and you can leave paths out. To keep all code on your machine, use an agent that can run a local model, such as OpenCode. Smaller models will make more mistakes.
+
+## Tests
+
+[`evals/`](evals/) holds end-to-end tests that run the skill in Claude Code against small test projects. See its [README](evals/README.md) for what each case checks and how to run them.
 
 ## Update and uninstall
 

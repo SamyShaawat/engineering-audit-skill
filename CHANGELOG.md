@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- When several fixes are requested, the agent goes on to the next one without waiting to be told, each on its own branch.
+- The skill, README and plugin descriptions are easier to read.
+- The end-to-end tests check that graphify runs, and their README gives a command that works with the sandbox.
+
 ## v1.3.0
 
 - The audit maps the project first, with graphify when it is installed, and starts the report with what it understood.
