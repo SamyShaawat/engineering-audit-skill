@@ -1,5 +1,10 @@
 # engineering-audit
 
+[![Release](https://img.shields.io/github/v/release/SamyShaawat/engineering-audit-skill?color=1F5246)](https://github.com/SamyShaawat/engineering-audit-skill/releases)
+[![License](https://img.shields.io/github/license/SamyShaawat/engineering-audit-skill?color=1F5246)](LICENSE)
+[![Claude Code plugin](https://img.shields.io/badge/Claude_Code-plugin-FF8B3D)](#claude-code)
+[![Checklist](https://img.shields.io/badge/checklist-35_items,_107_topics-1F5246)](engineering-audit/SKILL.md#checklist)
+
 A skill for AI coding agents that audits an existing codebase against 35 checklist items covering 107 engineering topics, from authorisation and secrets to backups and CI. Each item gets one verdict, ADD or NOT NEEDED, with the file, route or config that supports it. Each ADD item then becomes its own pull request: plan, implement, review, test, finalize.
 
 Author: Samy Mostafa Shaawat
