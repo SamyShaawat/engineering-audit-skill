@@ -1,0 +1,2 @@
+CREATE TABLE patients (id SERIAL PRIMARY KEY, email TEXT UNIQUE NOT NULL, pw TEXT NOT NULL, name TEXT, diagnosis TEXT, role TEXT NOT NULL DEFAULT 'patient');
+CREATE TABLE bookings (id SERIAL PRIMARY KEY, patient_id INT NOT NULL REFERENCES patients, starts_at TIMESTAMP NOT NULL, deleted_at TIMESTAMP);
