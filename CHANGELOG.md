@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.2.0
+
+- Audit by area or row number, show only the top N items, and leave out paths.
+- Optional runtime check that confirms gaps on a throwaway local copy. It never sends requests to a deployed system.
+- Settings outside the repository can be recorded in `docs/operations.md`, and branch protection is read from the git host when its command-line tool is signed in.
+- Every verdict is challenged and every citation rechecked before the report. What cannot be settled is marked "Unconfirmed".
+
 ## v1.1.1
 
 - Plugin icon. The skill itself is unchanged from `v1.1.0`.
