@@ -14,7 +14,7 @@ There are two modes:
 
 If the user asks for a fix and there is no report in the conversation, audit that item first.
 
-### Options
+## Options
 
 Use an option only when the user asks for it. Without one, audit the rows the project's facts turn on and report the ones it needs.
 
@@ -26,6 +26,8 @@ Use an option only when the user asks for it. Without one, audit the rows the pr
 | The top N | Keep the whole table, then write out only the first N ADD items. Continue from N+1 when asked for more. |
 | Paths to leave out | Do not open, search or list the content of those paths. Report them as skipped. |
 | A runtime check | Do the audit, then the steps under Runtime check. |
+
+The areas and their rows:
 
 | Area | Rows |
 |---|---|
@@ -49,11 +51,16 @@ Do this before opening the checklist. First read:
 Then connect the parts with [graphify](https://pypi.org/project/graphifyy/), if `command -v graphify` finds it. Run it on every audit, whatever the size of the project. Run it from inside a temporary copy, because it writes to the folder it reads and to the current one:
 
 ```bash
+# Copy the tracked files. Add ':!<path>' for each path to leave out.
 D=$(mktemp -d)
-git ls-files -z -- . ':!.env*' ':!**/.env*' | tar --null -T - -cf - | tar -xf - -C "$D"   # add ':!<path>' for each path to leave out
-(cd "$D" && graphify update .)                                    # local, no model
-sed -n '/^## God Nodes/,/^## Surprising/p' "$D/graphify-out/GRAPH_REPORT.md"   # the hubs
-graphify affected "<hub>" --graph "$D/graphify-out/graph.json"    # what depends on it
+git ls-files -z -- . ':!.env*' ':!**/.env*' | tar --null -T - -cf - | tar -xf - -C "$D"
+
+# Build the graph. This runs locally, without a model.
+(cd "$D" && graphify update .)
+
+# List the hubs, then what depends on one, then how two parts connect.
+sed -n '/^## God Nodes/,/^## Surprising/p' "$D/graphify-out/GRAPH_REPORT.md"
+graphify affected "<hub>" --graph "$D/graphify-out/graph.json"
 graphify path "<entry point>" "<data access>" --graph "$D/graphify-out/graph.json"
 ```
 
@@ -201,9 +208,11 @@ A committed secret stays in git history after the line is deleted. The fix is to
 
 ## Report
 
-The whole reply is the parts below, in this order. Its first line is `### Project`. Anything else worth telling the user goes in the "why" of the row it affects.
+The whole reply is the parts below, in this order, without the "Part" headings used here. Its first line is `### Project`. Anything else worth telling the user goes in the "why" of the row it affects.
 
-**Part 1: the project.** At most nine lines, so the user can correct a wrong fact before acting on the rest.
+### Part 1: the project
+
+At most nine lines, so the user can correct a wrong fact before acting on the rest.
 
 ```markdown
 ### Project
@@ -216,7 +225,9 @@ The whole reply is the parts below, in this order. Its first line is `### Projec
 - **Map:** graphify, 212 nodes; hubs `db()`, `requireUser()`
 ```
 
-**Part 2: what it needs.** One row per ADD, ordered by risk. Leave NOT NEEDED rows out, unless the user named their numbers or asked for the full checklist.
+### Part 2: what it needs
+
+One row per ADD, ordered by risk. Leave NOT NEEDED rows out, unless the user named their numbers or asked for the full checklist.
 
 ```markdown
 | # | Item | Verdict | Why | Size |
@@ -232,14 +243,18 @@ For the full checklist, show one row per checklist item in checklist order, all 
 
 If nothing is an ADD, write "Nothing needed." in place of the table and leave out Part 3.
 
-**Part 3: the ADD items, ordered by risk.** Size does not affect the order.
+### Part 3: the ADD items
+
+Order them by risk. Size does not affect the order.
 
 1. Can leak data, lose money or take the service down
 2. Can corrupt or permanently lose data
 3. Hides failures or slows recovery
 4. Lets a future change break something unnoticed
 
-Within a level, order by the damage done if it is used today: running code or reading everyone's data comes before one account, and one account before a missing safeguard. When the damage is equal, what an anonymous user can reach comes first. Each item has this form:
+Within a level, order by the damage done if it is used today: running code or reading everyone's data comes before one account, and one account before a missing safeguard. When the damage is equal, what an anonymous user can reach comes first.
+
+Each item has this form:
 
 ```markdown
 ### 1. Authorisation (#5, S)
@@ -248,13 +263,22 @@ Within a level, order by the damage done if it is used today: running code or re
 - **Change:** filter by `userId` in the query in `routes/invoices.js`; return 404 when nothing matches.
 ```
 
-**Part 4: one closing line** with the numbers of the rows that are not in the table, left out when the full checklist is shown:
+### Part 4: the closing line
+
+One line with the numbers of the rows that are not in the table. Leave it out when the full checklist is shown.
 
 ```markdown
 Not needed now: 1, 7, 8, 12, 19. Ask for the full checklist to see why.
 ```
 
-**Part 5: coverage, only if part of the repository was not read, or the user limited the audit.** List the paths covered, the paths skipped, the rows not audited, the number of ADD items not written out, and the row numbers whose verdict could change once the skipped paths are read. In those rows, the "why" says which paths it is based on.
+### Part 5: coverage
+
+Only if part of the repository was not read, or the user limited the audit. List:
+
+- the paths covered and the paths skipped
+- the rows not audited
+- the number of ADD items not written out
+- the row numbers whose verdict could change once the skipped paths are read. In those rows, the "why" says which paths it is based on.
 
 For a large repository, read entry points, auth, data access, payments, migrations, deployment and CI first.
 
@@ -458,8 +482,8 @@ If a step cannot be completed, such as tests that cannot run or a missing remote
 
 If asked to put several items in one pull request, refuse and give the reason:
 
-> I won't combine these. Each item needs its own review, and if one causes a problem in production it has to be reverted without undoing the others. I'll open them as separate pull requests, starting with <highest-risk item>.
+> I won't combine these. Each item needs its own review, and if one causes a problem in production it has to be reverted without undoing the others. I'll open them as separate pull requests, starting with [the highest-risk item].
 
-Then start on the highest-risk item. This also applies when the items are small, touch the same file, or are urgent. A request to "fix everything" means one pull request after another, in risk order.
+Then start on the highest-risk item. This also applies when the items are small, touch the same file, or are urgent. A request to "fix everything" means one pull request after another, in risk order. When one item is finished, go on to the next item the user asked for, each on its own branch from the default branch, without waiting to be told to continue.
 
 If an item needs another item's unmerged change, say so and wait for the merge or base its branch on the other one. Name the dependency in the pull request.
