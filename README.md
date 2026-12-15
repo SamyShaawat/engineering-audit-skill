@@ -11,7 +11,7 @@ Author: Samy Mostafa Shaawat
 
 ## Install
 
-The skill is one file, `engineering-audit/SKILL.md`. Each command below downloads release `v1.2.0` to the directory the agent reads, for use in all your projects.
+The skill is one file, `engineering-audit/SKILL.md`. Each command below downloads release `v1.3.0` to the directory the agent reads, for use in all your projects.
 
 Requirements: the project must be a git repository. Fix mode also needs a remote and the host's CLI, such as `gh` for GitHub, to open pull requests; without them it stops after committing on a branch.
 
@@ -37,7 +37,7 @@ Or as a standalone skill, without the plugin system:
 File: `~/.claude/skills/engineering-audit/SKILL.md`
 
 ```bash
-curl -fsSL --create-dirs -o ~/.claude/skills/engineering-audit/SKILL.md https://raw.githubusercontent.com/SamyShaawat/engineering-audit-skill/v1.2.0/engineering-audit/SKILL.md
+curl -fsSL --create-dirs -o ~/.claude/skills/engineering-audit/SKILL.md https://raw.githubusercontent.com/SamyShaawat/engineering-audit-skill/v1.3.0/engineering-audit/SKILL.md
 ```
 
 Run it with `/engineering-audit`.
@@ -47,7 +47,7 @@ Run it with `/engineering-audit`.
 File: `~/.agents/skills/engineering-audit/SKILL.md`
 
 ```bash
-curl -fsSL --create-dirs -o ~/.agents/skills/engineering-audit/SKILL.md https://raw.githubusercontent.com/SamyShaawat/engineering-audit-skill/v1.2.0/engineering-audit/SKILL.md
+curl -fsSL --create-dirs -o ~/.agents/skills/engineering-audit/SKILL.md https://raw.githubusercontent.com/SamyShaawat/engineering-audit-skill/v1.3.0/engineering-audit/SKILL.md
 ```
 
 Run it with `$engineering-audit`.
@@ -57,7 +57,7 @@ Run it with `$engineering-audit`.
 File: `~/.cursor/skills/engineering-audit/SKILL.md`
 
 ```bash
-curl -fsSL --create-dirs -o ~/.cursor/skills/engineering-audit/SKILL.md https://raw.githubusercontent.com/SamyShaawat/engineering-audit-skill/v1.2.0/engineering-audit/SKILL.md
+curl -fsSL --create-dirs -o ~/.cursor/skills/engineering-audit/SKILL.md https://raw.githubusercontent.com/SamyShaawat/engineering-audit-skill/v1.3.0/engineering-audit/SKILL.md
 ```
 
 Type `/` in the agent chat and choose `engineering-audit`.
@@ -67,7 +67,7 @@ Type `/` in the agent chat and choose `engineering-audit`.
 File: `~/.config/opencode/skills/engineering-audit/SKILL.md`
 
 ```bash
-curl -fsSL --create-dirs -o ~/.config/opencode/skills/engineering-audit/SKILL.md https://raw.githubusercontent.com/SamyShaawat/engineering-audit-skill/v1.2.0/engineering-audit/SKILL.md
+curl -fsSL --create-dirs -o ~/.config/opencode/skills/engineering-audit/SKILL.md https://raw.githubusercontent.com/SamyShaawat/engineering-audit-skill/v1.3.0/engineering-audit/SKILL.md
 ```
 
 Run it with `@engineering-audit`.
@@ -77,7 +77,7 @@ Run it with `@engineering-audit`.
 If the agent reads `SKILL.md` files, use the directory its documentation gives. Many read `.agents/skills/` inside a project. From the project root:
 
 ```bash
-curl -fsSL --create-dirs -o .agents/skills/engineering-audit/SKILL.md https://raw.githubusercontent.com/SamyShaawat/engineering-audit-skill/v1.2.0/engineering-audit/SKILL.md
+curl -fsSL --create-dirs -o .agents/skills/engineering-audit/SKILL.md https://raw.githubusercontent.com/SamyShaawat/engineering-audit-skill/v1.3.0/engineering-audit/SKILL.md
 ```
 
 If it has no skill support, run the same command and tell the agent: "Read `.agents/skills/engineering-audit/SKILL.md` and follow it."

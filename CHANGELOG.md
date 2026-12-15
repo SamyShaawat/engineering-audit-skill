@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.3.0
 
 - The audit maps the project first, with graphify when it is installed, and starts the report with what it understood.
 - Only the checks that the project's facts call for are run, and only what it needs is reported. Ask for the full checklist to see all 35 items.

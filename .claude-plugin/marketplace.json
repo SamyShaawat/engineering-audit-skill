@@ -8,11 +8,11 @@
     {
       "name": "engineering-audit",
       "description": "Audits an existing codebase against 35 checklist items covering 107 engineering topics, then turns each gap into its own pull request.",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "source": {
         "source": "github",
         "repo": "SamyShaawat/engineering-audit-skill",
-        "ref": "v1.2.0"
+        "ref": "v1.3.0"
       }
     }
   ]
