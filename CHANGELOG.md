@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.1.0
+
+- Claude Code plugin packaging: install with `/plugin marketplace add SamyShaawat/engineering-audit-skill`, then `/plugin install engineering-audit@engineering-audit-skill`.
+- Install links point to `v1.1.0`. The skill itself is unchanged from `v1.0.0`.
+
 ## v1.0.0
 
 - Audit against 35 checklist items covering 107 engineering topics. Each item gets one verdict, ADD or NOT NEEDED, with the file and line that support it.
