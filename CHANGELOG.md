@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- The audit maps the project first, with graphify when it is installed, and starts the report with what it understood.
+- Only the checks that the project's facts call for are run, and only what it needs is reported. Ask for the full checklist to see all 35 items.
+- Items of equal level are ordered by the damage they allow today.
+- End-to-end tests in `evals/`.
+
 ## v1.2.0
 
 - Audit by area or row number, show only the top N items, and leave out paths.
