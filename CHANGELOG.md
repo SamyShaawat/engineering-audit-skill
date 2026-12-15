@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.1.1
+
+- Plugin icon. The skill itself is unchanged from `v1.1.0`.
+
 ## v1.1.0
 
 - Claude Code plugin packaging: install with `/plugin marketplace add SamyShaawat/engineering-audit-skill`, then `/plugin install engineering-audit@engineering-audit-skill`.

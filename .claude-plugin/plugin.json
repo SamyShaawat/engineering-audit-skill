@@ -1,7 +1,7 @@
 {
   "name": "engineering-audit",
   "description": "Audits an existing codebase against 35 checklist items covering 107 engineering topics, then turns each gap into its own pull request.",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "author": {
     "name": "Samy Mostafa Shaawat"
   },
