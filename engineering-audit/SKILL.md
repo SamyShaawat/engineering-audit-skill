@@ -31,7 +31,7 @@ Work read-only. Do not install dependencies, start the project, or run its scrip
 
 ### 2. Trace each item
 
-For each checklist item, follow the code path from entry point to effect. A search hit is a place to start reading, not evidence. Check every route, query or outbound call the item applies to, because one handled case does not cover the rest.
+For each checklist item and each of its topics, follow the code path from entry point to effect. A search hit is a place to start reading, not evidence. Check every route, query or outbound call the item applies to, because one handled case does not cover the rest.
 
 Check what the framework does by default before reporting something as missing. Then check that the project has not turned that default off.
 
@@ -104,7 +104,7 @@ A committed secret stays in git history after the line is deleted. The fix is to
 
 The whole reply is the parts below, in this order. Its first line is the table header `| # | Item | Verdict | Why | Size |`, and it ends with the last item or the coverage part. Anything else worth telling the user goes in the "why" of the row it affects.
 
-**Part 1: the table.** One row per checklist item, in checklist order, all 24 numbers present.
+**Part 1: the table.** One row per checklist item, in checklist order, all 35 numbers present.
 
 ```markdown
 | # | Item | Verdict | Why | Size |
@@ -163,6 +163,135 @@ Items may be split (18a, 18b). If two are merged, the row carries both numbers.
 | 22 | Health checks and graceful shutdown | An endpoint or probe that reflects readiness, handling of SIGTERM, draining of requests and jobs. |
 | 23 | CI | Tests run on every pull request, and merging is blocked when they fail. Branch protection is outside the files: check it with the host's CLI, or say it was not visible. |
 | 24 | Tests | Whether they exist, whether they cover auth, money and data writes, whether one end-to-end path runs. |
+| 25 | API contract | Whether status codes, versions, documentation and webhooks match what callers rely on. |
+| 26 | Background and scheduled work | Whether queued, deferred and scheduled work survives a crash, a repeat and a failure. |
+| 27 | Unsafe use of input in URLs, paths and commands | Every place a request value reaches an outbound URL, a redirect, a file path or a process. |
+| 28 | Browser security headers | Headers sent with HTML responses, set in the app, the framework or the proxy. |
+| 29 | Encryption | What is encrypted on the network and in storage, and whether each secret uses the right primitive. |
+| 30 | Data privacy and audit trail | What personal data is stored, how it is exported and deleted, and who can be shown to have done what. |
+| 31 | Environments and delivery | How the project is built, configured and released outside a developer's machine. |
+| 32 | Performance and cost | Blocking calls, unbounded memory, measured limits, and spending that can grow without notice. |
+| 33 | User interface | Whether people using a keyboard, a screen reader or a phone can complete the main tasks. |
+| 34 | Time and text | How dates and non-ASCII text are stored, compared and displayed. |
+| 35 | Engineering practice | Whether the repository shows how changes are reviewed, released, diagnosed and documented. |
+
+### Topics
+
+Each row above covers the topics listed for it here. Check every topic, not only the row.
+
+- A row is NOT NEEDED only when that holds for each of its topics.
+- When a topic needs its own change, split the row and put the topic in the item name, such as "4b. Authentication: Password Reset Flows".
+- A topic that cannot apply, such as Magic Links in a project without them, needs no row of its own.
+
+| Row | Topic | What to check |
+|---|---|---|
+| 1 | Load Balancing | With more than one instance, what distributes requests, whether it removes unhealthy instances, and whether anything depends on sticky sessions. |
+| 1 | Horizontal vs Vertical Scaling | Which of the two the deployment uses, and what stops it: local state for adding instances, machine size for a larger one. A larger machine is a valid answer. |
+| 1 | Stateless Services | Sessions, uploads, locks and counters held in memory or on local disk while several instances run. |
+| 1 | Reverse Proxies | Whether the app server is exposed directly, and whether forwarded headers are trusted only from the known proxy. Wrong trust breaks client IPs, rate limits and HTTPS detection. |
+| 1 | API Gateways | If one exists, which checks it performs and whether a service can be reached around it. One service does not need a gateway. |
+| 2 | Rate Limiting | Limits on expensive and public routes, the key they count by, and a counter shared between instances. |
+| 2 | Brute Force Protection | Attempt limits on login, one-time codes, reset tokens and coupon or invite codes, by account and by IP. |
+| 2 | Account Lockout | What happens after repeated failures. A permanent lock lets anyone lock out another user, so look for a delay or a timed lock. |
+| 3 | Secrets Management | Where production secrets come from, who can read them, and whether they reach images, client bundles or CI output. |
+| 3 | Secret Rotation | Whether a secret can be replaced without downtime, such as accepting the old and new signing key during a change. |
+| 3 | API Keys | For keys the project issues: random, stored hashed, scoped, revocable, shown once. For keys it uses: restricted at the provider and absent from client code. |
+| 4 | Authentication | Every route that needs a known user verifies one, and token checks cover signature, algorithm, issuer, audience and expiry. |
+| 4 | Session Management | New session id at login, server-side end at logout and password change, idle and absolute expiry. |
+| 4 | Two-Factor Authentication | A second factor for admin and financial access, recovery codes stored hashed, and no login route that skips it. |
+| 4 | Password Reset Flows | Random, hashed, single-use, short-lived token. The same response for known and unknown emails. Link host taken from configuration, not the `Host` header. Existing sessions ended. |
+| 4 | Magic Links | The same token rules as a reset, and a link that mail scanners cannot consume by opening it. |
+| 4 | Passkeys | If used: challenge, origin and relying party id verified on the server, and a recovery route no weaker than the passkey. Not having them is not a gap by itself. |
+| 4 | Single Sign-On (SSO) | If used: state, nonce, issuer and audience verified, accounts linked only by verified email, access removed when the provider removes the user. |
+| 4 | Token Expiration and Refresh | Short-lived access tokens, refresh tokens that rotate and are revoked on reuse, and no token without an expiry. |
+| 4 | Salting | A unique salt per password. Argon2, bcrypt and scrypt library functions generate it; a fixed or missing salt with a fast hash is a gap. |
+| 5 | Authorization | A server-side permission check on every route and job that acts for a user, denying by default. |
+| 5 | IDOR | Every id taken from a request is loaded together with its owner or tenant, including nested ids, bulk actions, exports and file downloads. |
+| 5 | Role-Based Access Control | Roles defined in one place, checked on the server, and not settable by the user they apply to. One kind of user needs no roles. |
+| 5 | Principle of Least Privilege | Rights of the database user, cloud roles, CI tokens, container user and third-party scopes compared with what the code uses. |
+| 5 | Row-Level Security | In a multi-tenant database, whether one forgotten filter exposes another tenant. If policies exist, check that the app's database role does not bypass them and that the tenant is set per transaction. |
+| 6 | Input Validation | Type, range, length and allowed values checked before use, with unknown values rejected. |
+| 6 | Data Validation on the Server | Every rule enforced in the browser or mobile app is also enforced on the server, including prices, totals and state changes. |
+| 6 | Mass Assignment | Request bodies passed whole into a model or update. Writable fields must be listed, so role, owner, price and status cannot be set. |
+| 7 | XSS (Cross-Site Scripting) | User data in HTML, attributes, URLs, inline scripts and DOM sinks such as `innerHTML`, including stored content and `javascript:` links. |
+| 8 | CSRF | State-changing requests authenticated by cookies need a token or a same-site policy, and no GET route changes state. |
+| 8 | Cookie Flags (HttpOnly, Secure, SameSite) | All three on session cookies, read from framework defaults and the production configuration, with the domain no wider than needed. |
+| 9 | SQL Injection | Values bound as parameters. Identifiers and sort directions, which cannot be bound, chosen from an allow-list. |
+| 10 | Idempotency | A repeated payment, order, webhook or job has one effect, enforced by a key or constraint in storage. |
+| 10 | Race Conditions | Check-then-act on balances, stock, quotas and uniqueness made atomic by a constraint, lock or conditional update. |
+| 10 | Concurrency | Shared mutable state between threads, tasks or workers, lost updates when two users edit one record, and lock ordering that can deadlock. |
+| 12 | Caching | The key includes everything the response depends on, such as user, tenant and language, and entries expire. |
+| 12 | Cache Invalidation | Every write path that changes cached data clears or updates it, and many simultaneous misses do not overload the source. |
+| 12 | CDNs | If one is used: private responses marked uncacheable, hashed asset names, and an origin that cannot be reached directly. Absence matters only for heavy static traffic or distant users. |
+| 13 | Logging | Logins, permission failures, payments and errors recorded at a useful level and kept somewhere that outlives the process. |
+| 13 | Structured Logging | Consistent fields, including a request id, when logs are searched by a tool or come from several processes. |
+| 13 | Monitoring | Request rate, error rate, latency and saturation measured for what the project runs, including queue depth and disk. |
+| 13 | Alerting | Who is told when the service fails, by which rule. A dashboard nobody watches is not an alert. |
+| 13 | Distributed Tracing | With several services, a trace id passed through HTTP calls and queues. A single service needs only a request id. |
+| 13 | Error Tracking | Unhandled errors in the server, jobs and client reach a place someone reads, with release and context and without personal data. |
+| 13 | Uptime Monitoring | A check from outside the host that notices when the whole host is down. |
+| 14 | Backups | Automatic, stored away from the primary, encrypted, kept for a stated time, and covering uploaded files as well as the database. |
+| 14 | Disaster Recovery | Written steps to rebuild the service from nothing, how much data may be lost, how long it may take, and when it was last tried. |
+| 15 | Database Migrations | Old and new code both work during the change, large tables are not locked, and data backfills run separately from schema changes. |
+| 16 | Error Handling | Errors caught where something can be done about them, partial work undone, and a safe message returned to the client. |
+| 17 | Timeouts | Connect and read limits on HTTP, database, cache and queue calls. Check the library's default, because many have none. |
+| 17 | Exponential Backoff | Growing delays with jitter, a maximum number of attempts, and `Retry-After` respected. |
+| 17 | Circuit Breakers | Whether a failing dependency can occupy every worker. A short timeout is enough for small projects. |
+| 18 | Database Indexing | Indexes matched to real filters, joins and sorts, including foreign keys and column order, and none that duplicate another. |
+| 18 | Connection Pooling | Pool size times instances and workers stays under the database limit, connections are returned on every path, and serverless code uses a pooler. |
+| 18 | Read Replicas | If used: reads that follow a write do not go to a lagging replica. Their absence is a gap only with evidence that reads overload the primary. |
+| 18 | Database Normalization | The same fact stored in several places that can disagree, lists packed into one column, missing foreign keys. Deliberate copies need code that keeps them in step. |
+| 18 | Soft Deletes | If used: every query excludes deleted rows, unique constraints allow re-creation, and data that must be erased really is. |
+| 19 | File Upload Security | Type checked by content, size limited before reading, names generated, files stored outside the web root, downloads authorised and served with a safe content type. |
+| 20 | Dependency Vulnerabilities | Known advisories in direct, transitive, base-image and CI-action dependencies, and something that reports new ones. |
+| 21 | Environment Variables | Read in one place, required ones checked at startup, types parsed (the string `"false"` is true in many languages), an example file committed without values, and nothing secret under a client-exposed prefix. |
+| 22 | Health Checks | Liveness that does not depend on other services, readiness that does, and no internal detail in the public response. |
+| 22 | Graceful Shutdown | On SIGTERM: stop accepting work, finish or requeue what is running, close connections, all within the platform's limit. |
+| 23 | CI/CD | Tests, build and deployment run from the repository, deployment needs a passing build, a failed release can be rolled back, and pull requests from forks cannot read secrets. |
+| 24 | Automated Testing | Tests run with one documented command, give the same result each time, and fail when the behaviour breaks. |
+| 24 | Unit vs Integration vs End-to-End Tests | Logic covered by unit tests, database and service boundaries by integration tests, and the main user path by at least one end-to-end test. Note what is mocked so heavily that it proves nothing. |
+| 24 | Penetration Testing | For a public service holding sensitive data, evidence of a test and of its findings being closed. The change is a written scope and schedule in the repository. Do not attack a running system during the audit. |
+| 25 | HTTP Status Codes | Failures not returned as 200, 401 distinct from 403, 4xx for caller mistakes and 5xx for server faults, 429 for limits, 409 for conflicts. |
+| 25 | API Versioning | With callers the project does not deploy itself, how a breaking change is introduced and how an old version is retired. |
+| 25 | API Documentation | Documented routes, fields, errors and authentication compared with the code. Wrong documentation is a gap. |
+| 25 | Webhooks | Received: signature checked over the raw body, old timestamps rejected, duplicates ignored, quick reply with work deferred. Sent: signed, timed out, retried, and target URLs restricted. |
+| 26 | Message Queues | Acknowledge after the work succeeds, a limit on attempts, a dead-letter destination, and no message lost between the database commit and the publish. |
+| 26 | Background Jobs | Slow work kept out of requests, jobs stored outside process memory, safe to repeat, and visible when they fail. |
+| 26 | Cron Jobs | One run at a time across instances, a stated time zone, a way to notice a missed run, and recovery after one. |
+| 27 | SSRF | Outbound URLs built from user input: allowed hosts and schemes, private and metadata addresses blocked after DNS resolution, redirects rechecked. |
+| 27 | Open Redirects | `next`, `return_to` and similar values limited to local paths or an allow-list, including `//host` and backslash forms. |
+| 27 | Path Traversal | File paths built from input resolved and confirmed to be inside the intended directory, including names inside archives. |
+| 27 | Command Injection | Processes started with an argument list and no shell, and input that cannot become an option. Include `eval`, template evaluation and unsafe deserialisation. |
+| 28 | Content Security Policy | For pages showing user content, a policy that blocks inline script without `unsafe-inline`, using nonces or hashes where needed. |
+| 28 | Security Headers | `Strict-Transport-Security`, `X-Content-Type-Options` and `Referrer-Policy` on real responses, including error pages. |
+| 28 | Clickjacking | `frame-ancestors` or `X-Frame-Options` on pages where a click has an effect. |
+| 29 | HTTPS / TLS | Public traffic redirected to HTTPS, certificates renewed automatically, old protocol versions off. Say when this is set outside the repository. |
+| 29 | Encryption in Transit | Connections to the database, cache, queue and internal services, and any client with certificate checks turned off. |
+| 29 | Encryption at Rest | Disk, database, bucket and backup encryption, and field encryption for highly sensitive values with the key stored elsewhere. |
+| 29 | Hashing vs Encryption | Passwords hashed with a slow algorithm and never encrypted. Values that must be read back encrypted with an authenticated mode. Encoding such as base64 is neither. |
+| 30 | Data Privacy (GDPR) | Personal data the code stores and sends to third parties, why it is kept and for how long, and working export and deletion. Report technical gaps, not legal conclusions. |
+| 30 | Audit Logs | Admin, permission, financial and personal-data actions recorded with who, what and when, in a place the actor cannot edit. |
+| 31 | Docker | If used: pinned base image, non-root user, `.dockerignore`, no secrets in layers or build arguments, and signals that reach the app process. |
+| 31 | Infrastructure as Code | Whether the servers, databases and permissions can be recreated from the repository, and whether state files holding secrets are committed. |
+| 31 | Staging Environments | Where a release is tried before production, how it differs, and whether it uses real customer data or live payment keys. |
+| 31 | Feature Flags | If used: a safe default when the flag service fails, checks on the server, and old flags removed. |
+| 32 | Async / Await | Missing `await`, blocking calls inside an event loop, unhandled rejections, and sequential awaits on independent slow calls. |
+| 32 | Memory Leaks | Module-level collections, listeners, timers and caches that grow without a limit, and whole files or result sets loaded at once. |
+| 32 | Profiling | Whether a slow path can be measured in this project, and whether existing optimisations have a measurement behind them. |
+| 32 | Load Testing | Where a traffic target is stated or an outage would be costly, a repeatable test of the main path with recorded results. Do not run one during the audit. |
+| 32 | Performance Budgets | Stated limits for bundle size, page load or response time, and a check that fails when they are exceeded. |
+| 32 | Cost Monitoring | Usage-billed services such as cloud, AI and messaging APIs: budget alerts, per-user caps, and loops or retries that can multiply a bill. |
+| 33 | Accessibility | Labels, alternative text, keyboard use, visible focus, contrast, and errors announced to screen readers, on the main tasks first. |
+| 33 | Mobile Responsiveness | Viewport tag, layouts without fixed widths that overflow, usable touch targets, and tables and dialogs on a narrow screen. |
+| 34 | Time Zones | Instants stored in UTC with a zone, conversion at the edges, and daylight saving in schedules and day boundaries. Future local events also keep their zone name. |
+| 34 | Character Encoding | UTF-8 in the database, connection, files and responses, including four-byte characters, and length limits that count the same unit everywhere. |
+| 35 | Code Review | Whether changes reach the default branch without another person's approval, from branch rules, `CODEOWNERS` and merged history. A sole developer needs only passing checks. |
+| 35 | Branching Strategies | Which branch is released, whether documentation, CI triggers and deployment agree on it, and branches that have drifted for a long time. |
+| 35 | Semantic Versioning | For published packages and APIs: version numbers that signal breaking changes, tags that match releases, and a changelog. An app deployed from one branch needs only a traceable release id. |
+| 35 | Technical Debt | Duplicated logic, dead code, stale `TODO` notes and unsupported runtimes, reported only where they cause a named failure or block a fix in this report. |
+| 35 | Debugging | Whether a production failure can be traced to a release, request and line, whether it can be reproduced locally, and debug endpoints left in place. |
+| 35 | Reading Documentation | Whether setup steps match the code, and whether calls match the documentation for the installed version. Read that version's documentation before calling something a misuse. |
+| 35 | Reading Error Messages | Whether errors keep their type, message, cause and stack in the logs, and tell the operator what to do. In fix mode, read the first error in full before changing code. |
 
 ## Fix
 

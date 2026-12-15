@@ -1,6 +1,6 @@
 # engineering-audit
 
-A skill for AI coding agents that audits an existing codebase against 24 engineering fundamentals, from authorisation and secrets to backups and CI. Each item gets one verdict, ADD or NOT NEEDED, with the file, route or config that supports it. Each ADD item then becomes its own pull request: plan, implement, review, test, finalize.
+A skill for AI coding agents that audits an existing codebase against 35 checklist items covering 107 engineering topics, from authorisation and secrets to backups and CI. Each item gets one verdict, ADD or NOT NEEDED, with the file, route or config that supports it. Each ADD item then becomes its own pull request: plan, implement, review, test, finalize.
 
 Author: Samy Mostafa Shaawat
 
