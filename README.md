@@ -151,11 +151,9 @@ Ask for these in plain words:
 
 Backups, alerting and cloud settings do not show in code. Record them in `docs/operations.md` and the audit will use them:
 
-```markdown
 | Item | Where it is set | Owner | Last checked |
 |---|---|---|---|
 | Backups | AWS Backup plan `prod-daily`, 30 days, restore tested | Platform team | 2026-01-15 |
-```
 
 A record counts when it names a system and an owner and was checked in the last 12 months. The report marks it "recorded, not verified". It never overrides what the code shows. If `gh` or a similar tool is signed in, the audit also reads branch protection from the git host.
 
